@@ -201,7 +201,8 @@ def public_slide(p, n, total):
     live = ""
     if p.get("live"):
         url = p["live"].split("//", 1)[1].rstrip("/")
-        live = (f'<a class="btn btn-ghost" href="{e(p["live"])}" data-fallback="{e(p["fallback"])}" target="_blank" rel="noopener noreferrer">'
+        fb = f' data-fallback="{e(p["fallback"])}"' if p.get("fallback") else ""
+        live = (f'<a class="btn btn-ghost" href="{e(p["live"])}"{fb} target="_blank" rel="noopener noreferrer">'
                 f'{logo("globe", "lg lg-btn")}<span class="host">{e(url)}</span>{logo("external", "lg lg-btn")}</a>')
     return f'''
             <article class="spot-slide" aria-roledescription="slide" aria-label="{n} of {total}: {e(nm)}">

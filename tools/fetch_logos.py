@@ -15,7 +15,7 @@ BRANDS = [
     "nodedotjs", "flask", "postgresql", "mysql", "sqlite", "firebase", "googlecloud", "docker", "kubernetes",
     "githubactions", "gradle", "git", "linux", "github", "jupyter", "pandas", "numpy", "scikitlearn", "homebrew",
     "pypi", "claude", "netlify", "yaml", "modelcontextprotocol", "codeforces", "leetcode", "ieee", "facebook",
-    "androidauto", "youtube", "whatsapp", "mermaid", "json", "apple",
+    "androidauto", "youtube", "whatsapp", "mermaid", "json", "apple", "threedotjs",
 ]
 # Marks no longer shipped by Simple Icons 16 (slug: title, brand hex, path from an earlier release).
 EXTRA_BRANDS = {
