@@ -216,21 +216,47 @@
   /* ---------- Lightbox: any screenshot opens enlarged ---------- */
   const lb = $('.lightbox');
   if (lb && typeof lb.showModal === 'function') {
-    const lbImg = $('.lb-img', lb), cap = $('.lb-cap', lb);
+    const lbImg = $('.lb-img', lb), lbVid = $('.lb-vid', lb), cap = $('.lb-cap', lb);
     document.addEventListener('click', e => {
       const z = e.target.closest('.zoom');
       if (!z) return;
       e.preventDefault();
-      const im = $('img', z);
+      const im = $('img, video', z);
+      const alt = im.alt || im.getAttribute('aria-label') || '';
       const w = Number(z.dataset.w), h = Number(z.dataset.h);
-      lbImg.src = z.dataset.zoom; lbImg.alt = im.alt; lbImg.width = w; lbImg.height = h;
-      lbImg.classList.toggle('is-phone', h > w);
-      cap.textContent = im.alt;
+      // A gameplay clip opens as a clip (with controls when motion is reduced, so it only plays on request)
+      const vid = 'clip' in z.dataset;
+      lbImg.hidden = vid;
+      lbVid.hidden = !vid;
+      if (vid) {
+        lbVid.replaceChildren(...$$('source', im).map(s => s.cloneNode()));
+        lbVid.poster = z.dataset.zoom; lbVid.width = w; lbVid.height = h;
+        lbVid.load();
+        lbVid.setAttribute('aria-label', alt);
+        lbVid.controls = reduced();
+        if (!reduced()) lbVid.play().catch(() => {});
+      } else {
+        lbVid.pause(); lbVid.replaceChildren();
+        lbImg.src = z.dataset.zoom; lbImg.alt = alt; lbImg.width = w; lbImg.height = h;
+        lbImg.classList.toggle('is-phone', h > w);
+      }
+      cap.textContent = alt;
       lb.showModal();
       lb.dispatchEvent(new Event('opened'));
     });
     $('.lb-close', lb).addEventListener('click', () => lb.close());
+    lb.addEventListener('close', () => lbVid.pause());
     lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+  }
+
+  /* ---------- Gameplay clips: load and play only while on screen, never with reduced motion ---------- */
+  const clips = $$('video.clip');
+  if (clips.length && 'IntersectionObserver' in window) {
+    const clipIo = new IntersectionObserver(ens => ens.forEach(en => {
+      if (en.isIntersecting && !reduced()) en.target.play().catch(() => {});
+      else en.target.pause();
+    }), { threshold: 0.4 });
+    clips.forEach(v => clipIo.observe(v));
   }
 
   /* ---------- Project spotlight: one project at a time, advancing on its own ---------- */
