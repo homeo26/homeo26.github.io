@@ -370,6 +370,13 @@
   "contrast": 21.0,
   "kind": "brand"
  },
+ "threedotjs": {
+  "title": "Three.js",
+  "color": "#000000",
+  "brand": "#000000",
+  "contrast": 21.0,
+  "kind": "brand"
+ },
  "linkedin": {
   "title": "LinkedIn",
   "color": "#0a66c2",

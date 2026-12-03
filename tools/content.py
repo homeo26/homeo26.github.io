@@ -132,6 +132,15 @@ FEATURED = {
 
 # media: ("art", name) | ("phones", [(src, w, h, alt), ...]) | ("browser", (src, w, h, alt))
 PROJECTS = [
+    {"repo": "roji-world", "icon": "assets/icon-rojiworld.webp", "cat": "web", "kicker": "Web · 3D game",
+     "desc": "A 3D browser game for two, built with three.js and no build step: an island of weekend stops, a town of "
+             "15 places to walk into, 27 minigames, live Amman weather and online play with a room code.",
+     "tags": ["threedotjs", "javascript", "firebase", ("devices", "Desktop + phone")],
+     "live": "https://homeo26.github.io/roji-world/",
+     "showcase": {"desktop": ("assets/shots/rojiworld-desktop.webp", 1200, 750, "Roji World: the home at golden hour"),
+                  "url": "homeo26.github.io/roji-world",
+                  "overlay": ("assets/shots/rojiworld-horserace.webp", 900, 563, "Roji World: the horse race")},
+     "media": ("browser", ("assets/shots/rojiworld-desktop.webp", 1200, 750, "Roji World: the home at golden hour"))},
     {"repo": "byd-split-launcher", "icon": "assets/icon-bydsplit.webp", "cat": "android", "kicker": "Android · Automotive",
      "desc": "Side-by-side split-screen for BYD DiLink car head units. No root, no laptop, about 16 KB.",
      "tags": ["openjdk", "android", ("devices", "Multi-window")], "media": ("art", "split")},
@@ -206,7 +215,7 @@ PROJECTS = [
 ]
 
 # Order of the auto-advancing project spotlight (Robou3 Al-Naserah is always first).
-SPOTLIGHT = ["green-branch", "coup-game", "roojifeel", "vid-shrink", "byd-split-launcher", "byd-dashvoice", "vac", "mashoora",
+SPOTLIGHT = ["roji-world", "green-branch", "coup-game", "roojifeel", "vid-shrink", "byd-split-launcher", "byd-dashvoice", "vac", "mashoora",
              "engagement-carpool", "bloomberg-data-warehouse-progresssoft", "Machine-learning-on-online-education-",
              "levelic-tree-cipher"]
 
