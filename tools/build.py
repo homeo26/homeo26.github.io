@@ -55,14 +55,25 @@ def zoom(shot, lazy):
             f'{img(*shot, lazy=lazy)}<span class="zoom-ico" aria-hidden="true">{logo("zoom", "lg")}</span></button>')
 
 
+def clip(v):
+    """A looping gameplay clip: muted, no controls, plays only while on screen (script.js); enlarges like a screenshot."""
+    srcs, poster, w, h, alt = v
+    types = {"webm": 'video/webm; codecs="av01.0.05M.08"', "mp4": "video/mp4"}
+    sources = "".join(f'<source src="{s}" type=\'{types[s.rsplit(".", 1)[1]]}\'>' for s in srcs)
+    return (f'<button type="button" class="zoom" data-zoom="{poster}" data-clip data-w="{w}" data-h="{h}" aria-label="Enlarge: {e(alt)}">'
+            f'<video class="clip" poster="{poster}" width="{w}" height="{h}" muted loop playsinline preload="none" aria-label="{e(alt)}">{sources}</video>'
+            f'<span class="zoom-ico" aria-hidden="true">{logo("zoom", "lg")}</span></button>')
+
+
 def phones(shots, cls="phones", lazy=True):
     figs = "".join(f'<figure class="phone" data-ar="{s[1]}x{s[2]}">{zoom(s, lazy)}</figure>' for s in shots)
     return f'<div class="{cls}">{figs}</div>'
 
 
 def browser(shot, url, lazy=True):
+    inner = clip(shot) if len(shot) == 5 else zoom(shot, lazy)
     return (f'<div class="browser"><div class="bbar" aria-hidden="true"><i></i><i></i><i></i><span>{e(url)}</span></div>'
-            f'{zoom(shot, lazy)}</div>')
+            f'{inner}</div>')
 
 
 def media(p):
@@ -224,10 +235,10 @@ def showcase(p):
     if not sc:
         return f'<div class="spot-media">{media(p)}</div>'
     phones_html = phones(sc["phones"], "phones phones-feat", lazy=False) if sc.get("phones") else ""
-    if sc.get("desktop"):
+    if sc.get("desktop") or sc.get("video"):
         over = (f'<div class="browser browser-over"><div class="bbar" aria-hidden="true"><i></i><i></i><i></i></div>{zoom(sc["overlay"], False)}</div>'
                 if sc.get("overlay") else "")
-        return f'<div class="feat-media">{browser(sc["desktop"], sc["url"], lazy=False)}{phones_html}{over}</div>'
+        return f'<div class="feat-media">{browser(sc.get("video") or sc["desktop"], sc["url"], lazy=False)}{phones_html}{over}</div>'
     return f'<div class="feat-media only-phones">{phones(sc["phones"], "phones phones-stage", lazy=False)}</div>'
 
 
@@ -443,6 +454,7 @@ PAGE = f'''<!doctype html>
   <dialog class="lightbox" aria-label="Enlarged screenshot">
     <button type="button" class="lb-close" aria-label="Close">{logo("close", "lg lg-btn")}</button>
     <img class="lb-img" src="data:," alt="">
+    <video class="lb-vid" muted loop playsinline hidden></video>
     <p class="lb-cap"></p>
   </dialog>
   <footer class="foot">
