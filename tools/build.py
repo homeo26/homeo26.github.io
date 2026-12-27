@@ -43,8 +43,8 @@ def ext(href, label, cls="btn btn-ghost", icon=None, trailing=None):
     return f'<a class="{cls}" href="{e(href)}" target="_blank" rel="noopener noreferrer">{lead}{e(label)}{tail}</a>'
 
 
-def img(src, w, h, alt, cls="", lazy=True):
-    load = ' loading="lazy" decoding="async"' if lazy else ' decoding="async"'
+def img(src, w, h, alt, cls="", lazy=True, high=False):
+    load = ' loading="lazy" decoding="async"' if lazy else (' fetchpriority="high" decoding="async"' if high else ' decoding="async"')
     c = f' class="{cls}"' if cls else ""
     return f'<img{c} src="{src}" width="{w}" height="{h}" alt="{e(alt)}"{load}>'
 
@@ -83,12 +83,12 @@ def media(p):
     if kind == "site":
         desk, phone = val
         url = p["live"].split("//", 1)[1].rstrip("/")
-        return (f'<div class="media media-site">{browser(desk, url, lazy=False)}'
-                f'{phones([phone], "phones phones-site", lazy=False)}</div>')
+        return (f'<div class="media media-site">{browser(desk, url)}'
+                f'{phones([phone], "phones phones-site")}</div>')
     if kind == "phones":
-        return f'<div class="media media-phones">{phones(val, lazy=False)}</div>'
-    # Carousel slides load eagerly: lazy images inside a sideways scroller only load once a slide is reached.
-    return f'<div class="media media-browser">{browser(val, "github.com/homeo26/" + p.get("name", p["repo"]), lazy=False)}</div>'
+        return f'<div class="media media-phones">{phones(val)}</div>'
+    # Project media is lazy here; script.js loads all of it once the Projects section is near, so every slide is ready.
+    return f'<div class="media media-browser">{browser(val, "github.com/homeo26/" + p.get("name", p["repo"]))}</div>'
 
 
 # ---------------------------------------------------------------- sections
@@ -118,7 +118,7 @@ def hero():
         <div class="hero-visual">
           <div class="halo" aria-hidden="true"></div>
           <div class="orbit" aria-hidden="true">{orbit}</div>
-          <div class="portrait">{img("assets/portrait-hero.webp", 588, 1103, "Portrait of Homam Manasra", lazy=False)}</div>
+          <div class="portrait">{img("assets/portrait-hero.webp", 588, 1103, "Portrait of Homam Manasra", lazy=False, high=True)}</div>
         </div>
       </div>
     </section>'''
@@ -185,7 +185,7 @@ def robou3_slide():
             <article class="spot-slide" aria-roledescription="slide" aria-label="1 of {len(C.PROJECTS) + 1}: {e(f["title"])}">
               <div class="feat-copy">
                 <p class="card-kicker">{e(f["kicker"])}</p>
-                <div class="feat-title">{img(f["logo"], 192, 192, f["title"] + " logo", "feat-logo", lazy=False)}<h3>{e(f["title"])}</h3></div>
+                <div class="feat-title">{img(f["logo"], 192, 192, f["title"] + " logo", "feat-logo")}<h3>{e(f["title"])}</h3></div>
                 <p class="badge-private">{logo("lock", "lg")}Private repositories · source not public</p>
                 <p>{e(f["desc"])}</p>
                 <ul class="feat-points">{pts}</ul>
@@ -193,8 +193,8 @@ def robou3_slide():
                 <div class="cta">{visit}</div>
               </div>
               <div class="feat-media">
-                {browser(f["desktop"], "nasrapack.com", lazy=False)}
-                {phones(f["phones"], "phones phones-feat", lazy=False)}
+                {browser(f["desktop"], "nasrapack.com")}
+                {phones(f["phones"], "phones phones-feat")}
               </div>
             </article>'''
 
@@ -203,7 +203,7 @@ def app_icon(p, cls):
     """The project's own app icon, or a matching glyph tile when it has none."""
     nm = p.get("name", p["repo"])
     if p.get("icon"):
-        return img(p["icon"], 192, 192, f"{nm} app icon", cls, lazy=False)
+        return img(p["icon"], 192, 192, f"{nm} app icon", cls)
     return f'<span class="{cls} glyph-ico">{logo(p.get("glyph", "github"), "lg")}</span>'
 
 
@@ -234,12 +234,12 @@ def showcase(p):
     sc = p.get("showcase")
     if not sc:
         return f'<div class="spot-media">{media(p)}</div>'
-    phones_html = phones(sc["phones"], "phones phones-feat", lazy=False) if sc.get("phones") else ""
+    phones_html = phones(sc["phones"], "phones phones-feat") if sc.get("phones") else ""
     if sc.get("desktop") or sc.get("video"):
-        over = (f'<div class="browser browser-over"><div class="bbar" aria-hidden="true"><i></i><i></i><i></i></div>{zoom(sc["overlay"], False)}</div>'
+        over = (f'<div class="browser browser-over"><div class="bbar" aria-hidden="true"><i></i><i></i><i></i></div>{zoom(sc["overlay"], True)}</div>'
                 if sc.get("overlay") else "")
-        return f'<div class="feat-media">{browser(sc.get("video") or sc["desktop"], sc["url"], lazy=False)}{phones_html}{over}</div>'
-    return f'<div class="feat-media only-phones">{phones(sc["phones"], "phones phones-stage", lazy=False)}</div>'
+        return f'<div class="feat-media">{browser(sc.get("video") or sc["desktop"], sc["url"])}{phones_html}{over}</div>'
+    return f'<div class="feat-media only-phones">{phones(sc["phones"], "phones phones-stage")}</div>'
 
 
 def spotlight():
@@ -368,7 +368,7 @@ def contact():
           <p class="contact-line" data-reveal>{e(C.CONTACT_LINE)}</p>
           <ul class="platforms" data-reveal>{plats}</ul>
           <div class="cta" data-reveal>
-            <a class="btn btn-primary" href="mailto:{C.EMAIL}">{logo("mail", "lg lg-btn")}Email me · {C.EMAIL}</a>
+            <a class="btn btn-primary" href="mailto:{C.EMAIL}">{logo("mail", "lg lg-btn")}<span><span class="btn-lead">Email me · </span>{C.EMAIL}</span></a>
             {ext(C.LINKEDIN, "Message on LinkedIn", icon="linkedin")}
             {ext(C.GITHUB, "github.com/homeo26", icon="github")}
           </div>
@@ -400,7 +400,7 @@ PAGE = f'''<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nasrapack.com https://greenbranchs.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://nasrapack.com https://greenbranchs.com; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Homam Manasra · Software Development Engineer</title>
   <meta name="description" content="{e(DESC)}">
@@ -415,6 +415,7 @@ PAGE = f'''<!doctype html>
   <meta property="og:description" content="{e(DESC)}">
   <meta property="og:url" content="{SITE}">
   <meta property="og:image" content="{SITE}assets/og-image.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Homam Manasra, Software Development Engineer">
@@ -424,6 +425,7 @@ PAGE = f'''<!doctype html>
   <meta name="twitter:title" content="Homam Manasra · Software Development Engineer">
   <meta name="twitter:description" content="{e(DESC)}">
   <meta name="twitter:image" content="{SITE}assets/og-image.png">
+  <meta name="twitter:image:alt" content="Homam Manasra, Software Development Engineer">
   <meta name="theme-color" content="#ffffff">
   <link rel="me" href="{C.GITHUB}">
   <link rel="me" href="{C.LINKEDIN}">
@@ -431,10 +433,8 @@ PAGE = f'''<!doctype html>
   <link rel="sitemap" type="application/xml" href="sitemap.xml">
   <script type="application/ld+json">{LD}</script>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-  <link rel="preload" href="assets/portrait-hero.webp" as="image" type="image/webp">
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/portrait-hero.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="assets/logos.css">
   <script src="boot.js"></script>
