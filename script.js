@@ -22,6 +22,21 @@
   navList.addEventListener('scroll', onNavScroll, { passive: true });
   addEventListener('resize', onNavScroll);
   onNavScroll();
+  // One underline glides between links: its clip edges move to the active link's text.
+  const placeInk = (snap = false) => {
+    const a = $('a.active', navList);
+    if (!a) { navList.classList.remove('has-ink'); return; }
+    const first = !navList.classList.contains('has-ink');
+    if (first || snap) navList.classList.add('ink-snap');
+    const pad = parseFloat(getComputedStyle(a).paddingLeft) || 0, span = navList.scrollWidth;
+    navList.style.setProperty('--ink-span', `${span}px`);
+    navList.style.setProperty('--ink-l', `${(a.offsetLeft + pad).toFixed(1)}px`);
+    navList.style.setProperty('--ink-r', `${(span - a.offsetLeft - a.offsetWidth + pad).toFixed(1)}px`);
+    if (first || snap) { void navList.offsetWidth; navList.classList.remove('ink-snap'); }
+    navList.classList.add('has-ink');
+  };
+  new ResizeObserver(() => placeInk(true)).observe(navList);
+  document.fonts?.ready.then(() => placeInk(true));
   const spy = new IntersectionObserver(entries => {
     for (const e of entries) {
       if (!e.isIntersecting) continue;
@@ -29,6 +44,7 @@
       const a = links.get(e.target.id);
       if (a) {
         a.classList.add('active');
+        placeInk();
         // Keep the active link visible when the nav scrolls sideways on phones.
         if (navList.scrollWidth > navList.clientWidth) {
           const left = navList.scrollLeft + a.getBoundingClientRect().left - navList.getBoundingClientRect().left - 8;
@@ -77,7 +93,8 @@
     const done = () => { el.removeAttribute('data-reveal'); el.style.removeProperty('--d'); };
     if (reduced()) { done(); return; }
     el.addEventListener('transitionend', function te(ev) {
-      if (ev.target !== el || ev.propertyName !== 'opacity') return;
+      // Timeline entries fade their children, so their own last transition is the slide.
+      if (ev.target !== el || (ev.propertyName !== 'opacity' && ev.propertyName !== 'transform')) return;
       el.removeEventListener('transitionend', te);
       done();
     });
@@ -118,6 +135,23 @@
   $$('[data-tabs]').forEach(box => {
     const tabs = $$('[role="tab"]', box);
     const panels = tabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
+    // The selected fill is one layer with white copies of the labels; it glides by moving its clip edges.
+    const row = $('.year-tabs', box);
+    const glide = document.createElement('div');
+    glide.className = 'tab-glide';
+    glide.setAttribute('aria-hidden', 'true');
+    glide.append(...tabs.map(t => Object.assign(document.createElement('span'), { textContent: t.textContent })));
+    row.append(glide);
+    row.classList.add('has-glide');
+    let cur = 0;
+    const placeGlide = snap => {
+      const t = tabs[cur], l = t.offsetLeft - glide.offsetLeft;
+      if (snap) glide.style.transition = 'none';
+      glide.style.setProperty('--tab-l', `${l}px`);
+      glide.style.setProperty('--tab-r', `${glide.clientWidth - l - t.offsetWidth}px`);
+      if (snap) { void glide.offsetWidth; glide.style.removeProperty('transition'); }
+    };
+    new ResizeObserver(() => placeGlide(true)).observe(row);
     const select = (i, focus) => {
       tabs.forEach((t, j) => {
         const on = i === j;
@@ -130,6 +164,8 @@
           panels[j].classList.add('enter');
         }
       });
+      cur = i;
+      placeGlide(false);
       if (focus) tabs[i].focus();
     };
     tabs.forEach((t, i) => {
@@ -146,6 +182,8 @@
     });
     panels.forEach(p => p.addEventListener('animationend', () => p.classList.remove('enter')));
     select(0, false);
+    placeGlide(true);
+    document.fonts?.ready.then(() => placeGlide(true));
   });
 
   /* ---------- Project filter + card spotlight ---------- */
@@ -213,15 +251,65 @@
     if (projectsSec) io.observe(projectsSec); else liveLinks.forEach(check);
   }
 
+  /* ---------- Project media: lazy in the page, fetched after the page has loaded or as Projects comes near ---------- */
+  const projSec = $('#projects');
+  if (projSec) {
+    let mediaIo = null;
+    const loadMedia = () => {
+      mediaIo?.disconnect();
+      // Pictures hidden at this screen size (display: none) stay lazy, so phones never download them.
+      $$('img[loading="lazy"]', projSec).forEach(im => { if (im.getClientRects().length) im.loading = 'eager'; });
+    };
+    mediaIo = new IntersectionObserver(([en]) => { if (en.isIntersecting) loadMedia(); }, { rootMargin: '1200px 0px' });
+    mediaIo.observe(projSec);
+    const idle = fn => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 300));
+    if (!navigator.connection?.saveData) {
+      if (document.readyState === 'complete') idle(loadMedia);
+      else addEventListener('load', () => idle(loadMedia), { once: true });
+    }
+  }
+
   /* ---------- Lightbox: any screenshot opens enlarged ---------- */
   const lb = $('.lightbox');
   if (lb && typeof lb.showModal === 'function') {
     const lbImg = $('.lb-img', lb), lbVid = $('.lb-vid', lb), cap = $('.lb-cap', lb);
+    // The enlarged picture grows out of the screenshot it came from and folds back into it (FLIP: one transform).
+    let source = null, closing = false;
+    const shown = () => (lbVid.hidden ? lbImg : lbVid);
+    const onScreen = r => r && r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+    const flip = (el, from, back) => {
+      const to = el.getBoundingClientRect();
+      // Only when the two boxes have the same shape; otherwise the plain fade is used.
+      if (!onScreen(from) || !to.width || Math.abs(from.width / from.height - to.width / to.height) > 0.04) return null;
+      const start = { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` };
+      const frames = back ? [{ transform: 'none' }, start] : [start, { transform: 'none' }];
+      // The fold back holds its last frame until the dialog closes; the grow leaves no style behind.
+      return el.animate(frames, { duration: back ? 320 : 420, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: back ? 'forwards' : 'none' });
+    };
+    const ready = el => {
+      const wait = el === lbImg ? lbImg.decode()
+        : new Promise(r => { if (lbVid.readyState >= 1) r(); else lbVid.addEventListener('loadedmetadata', r, { once: true }); });
+      return Promise.race([wait.catch(() => {}), new Promise(r => setTimeout(r, 350))]).then(() => new Promise(requestAnimationFrame));
+    };
+    const reset = () => {
+      lb.classList.remove('prep', 'flip', 'closing');
+      lbImg.getAnimations().forEach(a => a.cancel()); lbVid.getAnimations().forEach(a => a.cancel());
+    };
+    const closeLb = () => {
+      if (!lb.open || closing) return;
+      const a = reduced() ? null : flip(shown(), source && source.isConnected ? source.getBoundingClientRect() : null, true);
+      if (!a) { lb.close(); return; }
+      closing = true;
+      lb.classList.add('closing');
+      a.finished.catch(() => {}).then(() => { closing = false; lb.close(); });
+    };
     document.addEventListener('click', e => {
       const z = e.target.closest('.zoom');
       if (!z) return;
       e.preventDefault();
       const im = $('img, video', z);
+      reset();
+      source = im;
       const alt = im.alt || im.getAttribute('aria-label') || '';
       const w = Number(z.dataset.w), h = Number(z.dataset.h);
       // A gameplay clip opens as a clip (with controls when motion is reduced, so it only plays on request)
@@ -241,12 +329,24 @@
         lbImg.classList.toggle('is-phone', h > w);
       }
       cap.textContent = alt;
+      const from = im.getBoundingClientRect();
+      const grow = !reduced() && onScreen(from);
+      if (grow) lb.classList.add('prep', 'flip');
       lb.showModal();
       lb.dispatchEvent(new Event('opened'));
+      if (!grow) return;
+      const el = shown();
+      ready(el).then(() => {
+        if (!lb.open || source !== im) return;
+        lb.classList.remove('prep');
+        if (!flip(el, im.getBoundingClientRect(), false)) lb.classList.remove('flip');
+      });
     });
-    $('.lb-close', lb).addEventListener('click', () => lb.close());
-    lb.addEventListener('close', () => lbVid.pause());
-    lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+    $('.lb-close', lb).addEventListener('click', closeLb);
+    // Esc folds the picture back too; the dialog closes when the fold ends.
+    lb.addEventListener('cancel', e => { e.preventDefault(); closeLb(); });
+    lb.addEventListener('close', () => { lbVid.pause(); reset(); });
+    lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
   }
 
   /* ---------- Gameplay clips: load and play only while on screen, never with reduced motion ---------- */

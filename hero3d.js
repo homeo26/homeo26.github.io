@@ -69,8 +69,17 @@ const FRAG = /* glsl */`
   }
 `;
 
+// The field is decoration: wait until the page has loaded and the browser is idle, so three.js
+// never competes with the photo, the font or the first paint.
+const afterLoad = () => new Promise(resolve => {
+  const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(() => resolve(), { timeout: 1200 }) : setTimeout(resolve, 200));
+  if (document.readyState === 'complete') idle();
+  else addEventListener('load', idle, { once: true });
+});
+
 async function init() {
   if (!canvas || !hero) return;
+  await afterLoad();
   // Start fetching three.js first, then probe WebGL on a throwaway canvas so the hero
   // canvas stays free for the 2D fallback and three.js never logs a context error.
   const threeModule = import('./vendor/three.module.min.js');
