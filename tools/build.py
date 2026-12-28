@@ -380,9 +380,16 @@ def contact():
 SITE = "https://homeo26.github.io/"
 DESC = ("Homam Manasra, Software Development Engineer in Amman, Jordan. Delivering software solutions: payment systems "
         "at Amazon, plus Android, iOS and web apps.")
+# Search results crop their thumbnail to a square: this headshot keeps the face centred (the tall hero photo
+# and the og:image, which has text on it, don't). Google reads it as the page's preferred image.
+HEADSHOT = {"@type": "ImageObject", "url": SITE + "assets/portrait-square.jpg", "contentUrl": SITE + "assets/portrait-square.jpg",
+            "width": 760, "height": 760, "caption": "Homam Manasra, Software Development Engineer"}
 LD = json.dumps([
+    {"@context": "https://schema.org", "@type": "ProfilePage", "@id": SITE + "#webpage", "url": SITE,
+     "name": "Homam Manasra · Software Development Engineer", "inLanguage": "en",
+     "mainEntity": {"@id": SITE + "#person"}, "primaryImageOfPage": HEADSHOT},
     {"@context": "https://schema.org", "@type": "Person", "@id": SITE + "#person", "name": "Homam Manasra",
-     "url": SITE, "image": SITE + "assets/portrait-contact.webp", "jobTitle": C.ROLE_TITLE,
+     "url": SITE, "image": HEADSHOT, "mainEntityOfPage": {"@id": SITE + "#webpage"}, "jobTitle": C.ROLE_TITLE,
      "worksFor": {"@type": "Organization", "name": "Amazon"},
      "alumniOf": {"@type": "CollegeOrUniversity", "name": "Jordan University of Science and Technology"},
      "address": {"@type": "PostalAddress", "addressLocality": "Amman", "addressCountry": "JO"},
