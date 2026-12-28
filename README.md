@@ -23,8 +23,9 @@ python3 -m http.server 8137 --bind 127.0.0.1   # preview
 | `assets/` | Portraits (background removed), project screenshots, logo sprite, `fonts/` (IBM Plex Sans, latin subset, OFL: see `vendor/LICENSE-ibm-plex-sans.txt`) |
 | `vendor/three.module.min.js` | three.js r170 (MIT, see `vendor/LICENSE-three.txt`) |
 
-SEO: `robots.txt`, `sitemap.xml`, Open Graph / Twitter tags with `assets/og-image.png`, and schema.org Person + WebSite
-JSON-LD in the page head. After a deploy, submit `https://homeo26.github.io/sitemap.xml` in Google Search Console.
+SEO: `robots.txt`, `sitemap.xml`, Open Graph / Twitter tags with `assets/og-image.png`, and schema.org ProfilePage + Person + WebSite
+JSON-LD in the page head. `assets/portrait-square.jpg` (a face-centred square cut of the hero portrait) is the page's
+`primaryImageOfPage`, so search results crop a thumbnail that shows the face. After a deploy, submit `https://homeo26.github.io/sitemap.xml` in Google Search Console.
 
 Brand marks come from [Simple Icons](https://simpleicons.org) (CC0) and remain trademarks of their owners.
 Motion respects `prefers-reduced-motion`. The Content-Security-Policy allows scripts, styles and fonts from this origin only.
