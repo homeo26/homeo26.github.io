@@ -31,5 +31,4 @@ Brand marks come from [Simple Icons](https://simpleicons.org) (CC0) and remain t
 Motion respects `prefers-reduced-motion`. The Content-Security-Policy allows scripts, styles and fonts from this origin only.
 
 Loading: the font is self-hosted and preloaded, the hero photo has high fetch priority, and project media is lazy in the HTML;
-`script.js` fetches it once the page has loaded or as Projects comes near (with Save-Data on, only the latter), skipping pictures
-hidden at the current screen size. three.js loads after the page has loaded.
+`script.js` fetches it as the Projects section comes near, skipping pictures hidden at the current screen size. three.js loads after the page has loaded.

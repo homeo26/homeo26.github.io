@@ -56,12 +56,13 @@ def zoom(shot, lazy):
 
 
 def clip(v):
-    """A looping gameplay clip: muted, no controls, plays only while on screen (script.js); enlarges like a screenshot."""
+    """A looping clip: muted, no controls, plays only while on screen (script.js); enlarges like a screenshot.
+    Its poster is data-poster: browsers fetch a poster at once whatever preload says, so script.js sets it as Projects nears."""
     srcs, poster, w, h, alt = v
     types = {"webm": 'video/webm; codecs="av01.0.05M.08"', "mp4": "video/mp4"}
     sources = "".join(f'<source src="{s}" type=\'{types[s.rsplit(".", 1)[1]]}\'>' for s in srcs)
     return (f'<button type="button" class="zoom" data-zoom="{poster}" data-clip data-w="{w}" data-h="{h}" aria-label="Enlarge: {e(alt)}">'
-            f'<video class="clip" poster="{poster}" width="{w}" height="{h}" muted loop playsinline preload="none" aria-label="{e(alt)}">{sources}</video>'
+            f'<video class="clip" data-poster="{poster}" width="{w}" height="{h}" muted loop playsinline preload="none" aria-label="{e(alt)}">{sources}</video>'
             f'<span class="zoom-ico" aria-hidden="true">{logo("zoom", "lg")}</span></button>')
 
 
@@ -71,13 +72,17 @@ def phones(shots, cls="phones", lazy=True):
 
 
 def browser(shot, url, lazy=True):
+    """A screenshot in a browser frame showing its address. url=None: no bar, for shots with their own window
+    title (terminal sessions), so no address is invented for them."""
     inner = clip(shot) if len(shot) == 5 else zoom(shot, lazy)
+    if url is None:
+        return f'<div class="browser browser-plain">{inner}</div>'
     return (f'<div class="browser"><div class="bbar" aria-hidden="true"><i></i><i></i><i></i><span>{e(url)}</span></div>'
             f'{inner}</div>')
 
 
 def media(p):
-    kind, val = p["media"]
+    kind, val = p["media"][:2]
     if kind == "art":
         return f'<div class="media media-art">{PROJECT_ART[val]}</div>'
     if kind == "site":
@@ -88,7 +93,9 @@ def media(p):
     if kind == "phones":
         return f'<div class="media media-phones">{phones(val)}</div>'
     # Project media is lazy here; script.js loads all of it once the Projects section is near, so every slide is ready.
-    return f'<div class="media media-browser">{browser(val, "github.com/homeo26/" + p.get("name", p["repo"]))}</div>'
+    # An optional third item is the shot's own address (None for terminal shots), else the repository's.
+    label = p["media"][2] if len(p["media"]) > 2 else "github.com/homeo26/" + p.get("name", p["repo"])
+    return f'<div class="media media-browser">{browser(val, label)}</div>'
 
 
 # ---------------------------------------------------------------- sections
@@ -238,7 +245,7 @@ def showcase(p):
     if sc.get("desktop") or sc.get("video"):
         over = (f'<div class="browser browser-over"><div class="bbar" aria-hidden="true"><i></i><i></i><i></i></div>{zoom(sc["overlay"], True)}</div>'
                 if sc.get("overlay") else "")
-        return f'<div class="feat-media">{browser(sc.get("video") or sc["desktop"], sc["url"])}{phones_html}{over}</div>'
+        return f'<div class="feat-media">{browser(sc.get("video") or sc["desktop"], sc.get("url"))}{phones_html}{over}</div>'
     return f'<div class="feat-media only-phones">{phones(sc["phones"], "phones phones-stage")}</div>'
 
 
@@ -368,7 +375,7 @@ def contact():
           <p class="contact-line" data-reveal>{e(C.CONTACT_LINE)}</p>
           <ul class="platforms" data-reveal>{plats}</ul>
           <div class="cta" data-reveal>
-            <a class="btn btn-primary" href="mailto:{C.EMAIL}">{logo("mail", "lg lg-btn")}<span><span class="btn-lead">Email me · </span>{C.EMAIL}</span></a>
+            <a class="btn btn-primary" href="mailto:{C.EMAIL}">{logo("mail", "lg lg-btn")}{C.EMAIL}</a>
             {ext(C.LINKEDIN, "Message on LinkedIn", icon="linkedin")}
             {ext(C.GITHUB, "github.com/homeo26", icon="github")}
           </div>
