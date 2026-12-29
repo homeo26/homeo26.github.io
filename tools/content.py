@@ -255,8 +255,8 @@ PROJECTS = [
      "tags": ["cplusplus", ("tree", "Trees")], "media": ("art", "tree")},
 ]
 
-# Order of the auto-advancing project spotlight (Robou3 Al-Naserah is always first).
-# Roji World is a side project: fourth in the spotlight (after Robou3 Al-Naserah) and fourth in the browse row.
+# Order of importance for the spotlight (after Robou3 Al-Naserah, which is always first) and the browse row.
+# Roji World is a side project, so it sits third here (fourth in the spotlight).
 SPOTLIGHT = ["green-branch", "coup-game", "roji-world", "roojifeel", "vid-shrink", "byd-split-launcher", "byd-dashvoice", "vac", "mashoora",
              "engagement-carpool", "bloomberg-data-warehouse-progresssoft", "Machine-learning-on-online-education-",
              "levelic-tree-cipher"]
