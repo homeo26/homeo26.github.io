@@ -132,25 +132,27 @@ FEATURED = {
 
 # media: ("art", name) | ("phones", [(src, w, h, alt), ...]) | ("browser", (src, w, h, alt))
 PROJECTS = [
-    {"repo": "roji-world", "icon": "assets/icon-rojiworld.webp", "cat": "web", "kicker": "Web · 3D game",
-     "desc": "A 3D browser game for two, built with three.js and no build step: an island of weekend stops, a town of "
-             "15 places to walk into, 27 minigames, live Amman weather and online play with a room code.",
-     "tags": ["threedotjs", "javascript", "firebase", ("devices", "Desktop + phone")],
-     "live": "https://homeo26.github.io/roji-world/",
-     "showcase": {"video": (["assets/clips/rojiworld-gameplay.webm", "assets/clips/rojiworld-gameplay.mp4"],
-                            "assets/clips/rojiworld-gameplay-poster.webp", 960, 646,
-                            "Roji World gameplay: walking and a double jump, a kart race, a horse race, driving, football, a ski "
-                            "race, a roller coaster, a swim race, bumper cars, a dance and the wardrobe"),
-                  "url": "homeo26.github.io/roji-world",
-                  "overlay": ("assets/shots/rojiworld-collage.webp", 1200, 567, "Twelve scenes from Roji World: the town, the home and the games")},
-     "media": ("browser", ("assets/shots/rojiworld-collage.webp", 1200, 567, "Twelve scenes from Roji World: the town, the home and the games"))},
     {"repo": "byd-split-launcher", "icon": "assets/icon-bydsplit.webp", "cat": "android", "kicker": "Android · Automotive",
      "desc": "Side-by-side split-screen for BYD DiLink car head units. No root, no laptop, about 16 KB.",
-     "tags": ["openjdk", "android", ("devices", "Multi-window")], "media": ("art", "split")},
+     "tags": ["openjdk", "android", ("devices", "Multi-window")],
+     "showcase": {"video": (["assets/clips/splitlauncher.webm", "assets/clips/splitlauncher.mp4"],
+                            "assets/clips/splitlauncher-poster.webp", 960, 540,
+                            "On an Android 9 emulator: picking Calculator for the left, Clock for the right, then Launch Split opens both side by side"),
+                  "url": None,
+                  "overlay": ("assets/shots/splitlauncher-picker.webp", 1200, 675, "The picker on an Android 9 emulator: Left and Right cards, Launch Split and the app grid")},
+     "media": ("browser", ("assets/shots/splitlauncher-result.webp", 1200, 675,
+                           "Launch Split on an Android 9 emulator: Calculator on the left half, Clock on the right"), None)},
     {"repo": "byd-dashvoice", "icon": "assets/icon-dashvoice.webp", "cat": "android", "kicker": "Android · Automotive",
      "desc": "Offline English voice control for the BYD climate system. Vosk speech recognition drives the car's "
              "hardware API directly, with no root and no platform signature.",
-     "tags": ["openjdk", "android", ("mic", "Vosk")], "media": ("art", "voice")},
+     "tags": ["openjdk", "android", ("mic", "Vosk")],
+     "showcase": {"video": (["assets/clips/dashvoice.webm", "assets/clips/dashvoice.mp4"],
+                            "assets/clips/dashvoice-poster.webp", 960, 540,
+                            "DashVoice on an Android 9 emulator: switching the mic-button hook, then scrolling the command reference"),
+                  "url": None,
+                  "overlay": ("assets/shots/dashvoice-commands.webp", 1200, 675, "What you can say: AC, comfort and temperature commands")},
+     "media": ("browser", ("assets/shots/dashvoice-main.webp", 1200, 675,
+                           "DashVoice on an Android 9 emulator: microphone and offline speech model ready; the car's climate API is absent off the car"), None)},
     {"repo": "vid-shrink", "icon": "assets/icon-vidshrink.webp", "cat": "android", "kicker": "Android",
      "desc": "Shrinks large videos in place with the phone's hardware HEVC encoder. Verified replacement, idempotent "
              "re-runs, no Gradle, about 66 KB.",
@@ -163,7 +165,14 @@ PROJECTS = [
     {"repo": "vac", "glyph": "terminal", "cat": "tools", "kicker": "CLI · PyPI · Homebrew",
      "desc": "Cleans, prunes, archives and repairs AI coding-agent session logs for Kiro CLI and Claude Code, fixing "
              "sessions wedged by oversized payloads.",
-     "tags": ["python", "pypi", "homebrew", "githubactions"], "media": ("art", "vac")},
+     "tags": ["python", "pypi", "homebrew", "githubactions"],
+     "showcase": {"video": (["assets/clips/vac-doctor-clean.webm", "assets/clips/vac-doctor-clean.mp4"],
+                            "assets/clips/vac-doctor-clean-poster.webp", 960, 358,
+                            "vac doctor flags a sample session at risk, the fix it prints removes 21 images, and doctor then finds none"),
+                  "url": None,
+                  "overlay": ("assets/shots/vac-list.webp", 1200, 502, "vac list: seven sample Kiro CLI and Claude Code sessions with size, images, age and title")},
+     "media": ("browser", ("assets/shots/vac-list.webp", 1200, 502,
+                           "vac list: seven sample Kiro CLI and Claude Code sessions with size, images, age and title"), None)},
     {"repo": "coup-game", "icon": "assets/icon-coup.webp", "cat": "mobile", "kicker": "iOS · Android",
      "desc": "The bluffing card game Coup, online for 2–6 players with 4-letter room codes, plus offline bots. Arabic "
              "and English, no server.",
@@ -195,12 +204,23 @@ PROJECTS = [
     {"repo": "mashoora", "glyph": "users", "cat": "web", "kicker": "Web · Legal tech",
      "desc": "Legal consultation platform: paid private chat with lawyers, public legal Q&A, an AI legal chatbot and "
              "provider ratings.",
-     "tags": ["springboot", "flask", "postgresql", "firebase"], "media": ("art", "legal"),
-     "showcase": {"desktop": ("assets/shots/mashoora-diagram.webp", 1400, 801, "Mashoora class diagram"), "url": "github.com/homeo26/mashoora"}},
+     "tags": ["springboot", "flask", "postgresql", "firebase"],
+     "media": ("browser", ("assets/shots/mashoora-question.webp", 1200, 501,
+                           "Mashoora's API returning a sample legal question with a lawyer's answer"), "localhost:8080/api/swagger-ui"),
+     "showcase": {"desktop": ("assets/shots/mashoora-question.webp", 1200, 501, "Mashoora's API returning a sample legal question with a lawyer's answer"),
+                  "url": "localhost:8080/api/swagger-ui",
+                  "overlay": ("assets/shots/mashoora-diagram.webp", 1400, 801, "Mashoora class diagram")}},
     {"repo": "engagement-carpool", "glyph": "car", "cat": "web", "kicker": "Web · Local-first",
      "desc": "Plans event carpools: assign guests to cars, track confirmations, export to PDF. Auto-saves to YAML, no "
              "database.",
-     "tags": ["javascript", "yaml", ("pdf", "PDF export")], "media": ("art", "carpool")},
+     "tags": ["javascript", "yaml", ("pdf", "PDF export")],
+     "showcase": {"video": (["assets/clips/carpool-assign.webm", "assets/clips/carpool-assign.mp4"],
+                            "assets/clips/carpool-assign-poster.webp", 960, 600,
+                            "Adding a sample guest to a car: the seat count and the live counters update as you type"),
+                  "url": "localhost:8765",
+                  "overlay": ("assets/shots/carpool-pdf.webp", 1200, 848, "The exported PDF: counters and car cards, without the editors")},
+     "media": ("browser", ("assets/shots/carpool-seats.webp", 1200, 988,
+                           "Live view with sample guests: counters, three cars with their seats and the people groups"), "localhost:8765")},
     {"repo": "bloomberg-data-warehouse-progresssoft", "glyph": "dynamodb", "name": "fx-data-warehouse", "cat": "data", "kicker": "Backend · Data",
      "desc": "FX deals warehouse modeled on Bloomberg's. Validates each row, rejects duplicate imports and persists "
              "without rollback.",
@@ -211,16 +231,40 @@ PROJECTS = [
     {"repo": "Machine-learning-on-online-education-", "glyph": "chart", "name": "grade-prediction", "cat": "data", "kicker": "Machine learning",
      "desc": "Predicts student grades on an online education platform from 20+ features, with cleaning, encoding, "
              "scaling and sampling.",
-     "tags": ["python", "pandas", "scikitlearn", "jupyter"], "media": ("art", "scatter")},
+     "tags": ["python", "pandas", "scikitlearn", "jupyter"],
+     "showcase": {"video": (["assets/clips/grades-notebook.webm", "assets/clips/grades-notebook.mp4"],
+                            "assets/clips/grades-notebook-poster.webp", 960, 600,
+                            "Scrolling the notebook: the survey table, the encoded features, the density plot and the model accuracy"),
+                  "url": "Machine_Learning_.ipynb",
+                  "overlay": ("assets/shots/grades-density.webp", 1200, 589, "Notebook output: density of the 19 encoded survey features")},
+     "media": ("browser", ("assets/shots/grades-density.webp", 1200, 589,
+                           "Notebook output: density of the 19 encoded survey features"), "Machine_Learning_.ipynb")},
     {"repo": "levelic-tree-cipher", "glyph": "tree", "cat": "data", "kicker": "Algorithms",
      "desc": "A cipher that encodes text into a perfect tree; the key is the number of children per node.",
-     "tags": ["cplusplus", ("tree", "Trees")], "media": ("art", "tree")},
+     "tags": ["cplusplus", ("tree", "Trees")],
+     "showcase": {"desktop": ("assets/shots/ltc-keys.webp", 1200, 673,
+                              "The same sample sentence encrypted with keys 2, 3 and 5, each recovered by decryption"), "url": None},
+     "media": ("browser", ("assets/shots/ltc-example.webp", 1200, 331,
+                           "Compiling the cipher and running its example: plaintext, ciphertext and the recovered text"), None)},
+    {"repo": "roji-world", "icon": "assets/icon-rojiworld.webp", "cat": "web", "kicker": "Web · 3D game",
+     "desc": "A 3D browser game for two, built with three.js and no build step: an island of weekend stops, a town of "
+             "15 places to walk into, 27 minigames, live Amman weather and online play with a room code.",
+     "tags": ["threedotjs", "javascript", "firebase", ("devices", "Desktop + phone")],
+     "live": "https://homeo26.github.io/roji-world/",
+     "showcase": {"video": (["assets/clips/rojiworld-gameplay.webm", "assets/clips/rojiworld-gameplay.mp4"],
+                            "assets/clips/rojiworld-gameplay-poster.webp", 960, 646,
+                            "Roji World gameplay: walking and a double jump, a kart race, a horse race, driving, football, a ski "
+                            "race, a roller coaster, a swim race, bumper cars, a dance and the wardrobe"),
+                  "url": "homeo26.github.io/roji-world",
+                  "overlay": ("assets/shots/rojiworld-collage.webp", 1200, 567, "Twelve scenes from Roji World: the town, the home and the games")},
+     "media": ("browser", ("assets/shots/rojiworld-collage.webp", 1200, 567, "Twelve scenes from Roji World: the town, the home and the games"))},
 ]
 
 # Order of the auto-advancing project spotlight (Robou3 Al-Naserah is always first).
-SPOTLIGHT = ["roji-world", "green-branch", "coup-game", "roojifeel", "vid-shrink", "byd-split-launcher", "byd-dashvoice", "vac", "mashoora",
+# Roji World is a side project, so it comes last rather than leading the list.
+SPOTLIGHT = ["green-branch", "coup-game", "roojifeel", "vid-shrink", "byd-split-launcher", "byd-dashvoice", "vac", "mashoora",
              "engagement-carpool", "bloomberg-data-warehouse-progresssoft", "Machine-learning-on-online-education-",
-             "levelic-tree-cipher"]
+             "levelic-tree-cipher", "roji-world"]
 
 FILTERS = [("all", "All"), ("android", "Android"), ("mobile", "Mobile"), ("web", "Web"), ("tools", "Tools"), ("data", "Data")]
 

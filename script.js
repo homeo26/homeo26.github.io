@@ -251,22 +251,19 @@
     if (projectsSec) io.observe(projectsSec); else liveLinks.forEach(check);
   }
 
-  /* ---------- Project media: lazy in the page, fetched after the page has loaded or as Projects comes near ---------- */
+  /* ---------- Project media: lazy in the page, fetched as the Projects section comes near ---------- */
+  // Every slide and card is fetched at once, so the slideshow and the browse row never show an empty frame;
+  // visitors who never scroll that far download none of it.
   const projSec = $('#projects');
   if (projSec) {
-    let mediaIo = null;
-    const loadMedia = () => {
-      mediaIo?.disconnect();
+    const mediaIo = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      mediaIo.disconnect();
       // Pictures hidden at this screen size (display: none) stay lazy, so phones never download them.
       $$('img[loading="lazy"]', projSec).forEach(im => { if (im.getClientRects().length) im.loading = 'eager'; });
-    };
-    mediaIo = new IntersectionObserver(([en]) => { if (en.isIntersecting) loadMedia(); }, { rootMargin: '1200px 0px' });
+      $$('video[data-poster]', projSec).forEach(v => { v.poster = v.dataset.poster; });
+    }, { rootMargin: '1600px 0px' });
     mediaIo.observe(projSec);
-    const idle = fn => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 300));
-    if (!navigator.connection?.saveData) {
-      if (document.readyState === 'complete') idle(loadMedia);
-      else addEventListener('load', () => idle(loadMedia), { once: true });
-    }
   }
 
   /* ---------- Lightbox: any screenshot opens enlarged ---------- */
