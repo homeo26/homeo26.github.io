@@ -280,7 +280,10 @@ def projects():
     chips = "".join(f'<button type="button" class="chip" aria-pressed="{str(k == "all").lower()}" data-filter="{k}">{e(v)}</button>'
                     for k, v in C.FILTERS)
     cards = []
-    for p in C.PROJECTS:
+    # Same order of importance as the spotlight (content.SPOTLIGHT); any project not listed there comes last.
+    by_repo = {p["repo"]: p for p in C.PROJECTS}
+    ranked = [by_repo[r] for r in C.SPOTLIGHT] + [p for p in C.PROJECTS if p["repo"] not in C.SPOTLIGHT]
+    for p in ranked:
         nm = p.get("name", p["repo"])
         cards.append(f'''
           <li class="card" data-cat="{p["cat"]}">
