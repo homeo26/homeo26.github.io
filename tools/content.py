@@ -162,17 +162,28 @@ PROJECTS = [
      "media": ("phones", [("assets/shots/vidshrink-main.webp", 360, 801, "vid-shrink main screen"),
                           ("assets/shots/vidshrink-scan.webp", 360, 801, "vid-shrink scanning for large videos"),
                           ("assets/shots/vidshrink-progress.webp", 360, 801, "vid-shrink encoding progress")])},
+    {"repo": "roji-world", "icon": "assets/icon-rojiworld.webp", "cat": "web", "kicker": "Web · 3D game",
+     "desc": "A 3D browser game for two, built with three.js and no build step: an island of weekend stops, a town of "
+             "15 places to walk into, 27 minigames, live Amman weather and online play with a room code.",
+     "tags": ["threedotjs", "javascript", "firebase", ("devices", "Desktop + phone")],
+     "live": "https://homeo26.github.io/roji-world/",
+     "showcase": {"video": (["assets/clips/rojiworld-gameplay.webm", "assets/clips/rojiworld-gameplay.mp4"],
+                            "assets/clips/rojiworld-gameplay-poster.webp", 960, 646,
+                            "Roji World gameplay: walking and a double jump, a kart race, a horse race, driving, football, a ski "
+                            "race, a roller coaster, a swim race, bumper cars, a dance and the wardrobe"),
+                  "url": "homeo26.github.io/roji-world",
+                  "overlay": ("assets/shots/rojiworld-collage.webp", 1200, 567, "Twelve scenes from Roji World: the town, the home and the games")},
+     "media": ("browser", ("assets/shots/rojiworld-collage.webp", 1200, 567, "Twelve scenes from Roji World: the town, the home and the games"))},
     {"repo": "vac", "glyph": "terminal", "cat": "tools", "kicker": "CLI · PyPI · Homebrew",
      "desc": "Cleans, prunes, archives and repairs AI coding-agent session logs for Kiro CLI and Claude Code, fixing "
              "sessions wedged by oversized payloads.",
      "tags": ["python", "pypi", "homebrew", "githubactions"],
-     "showcase": {"video": (["assets/clips/vac-doctor-clean.webm", "assets/clips/vac-doctor-clean.mp4"],
-                            "assets/clips/vac-doctor-clean-poster.webp", 960, 358,
-                            "vac doctor flags a sample session at risk, the fix it prints removes 21 images, and doctor then finds none"),
-                  "url": None,
-                  "overlay": ("assets/shots/vac-list.webp", 1200, 502, "vac list: seven sample Kiro CLI and Claude Code sessions with size, images, age and title")},
-     "media": ("browser", ("assets/shots/vac-list.webp", 1200, 502,
-                           "vac list: seven sample Kiro CLI and Claude Code sessions with size, images, age and title"), None)},
+     "showcase": {"video": (["assets/clips/vac-usage.webm", "assets/clips/vac-usage.mp4"],
+                            "assets/clips/vac-usage-poster.webp", 960, 526,
+                            "vac in use on sample sessions: list them, find the one about to break, preview the fix, apply it, then check again"),
+                  "url": None},
+     "media": ("browser", ("assets/shots/vac-usage.webp", 1200, 691,
+                           "How vac is used: list sessions, find the one that will break, then preview the fix"), None)},
     {"repo": "coup-game", "icon": "assets/icon-coup.webp", "cat": "mobile", "kicker": "iOS · Android",
      "desc": "The bluffing card game Coup, online for 2–6 players with 4-letter room codes, plus offline bots. Arabic "
              "and English, no server.",
@@ -241,30 +252,14 @@ PROJECTS = [
                            "Notebook output: density of the 19 encoded survey features"), "Machine_Learning_.ipynb")},
     {"repo": "levelic-tree-cipher", "glyph": "tree", "cat": "data", "kicker": "Algorithms",
      "desc": "A cipher that encodes text into a perfect tree; the key is the number of children per node.",
-     "tags": ["cplusplus", ("tree", "Trees")],
-     "showcase": {"desktop": ("assets/shots/ltc-keys.webp", 1200, 673,
-                              "The same sample sentence encrypted with keys 2, 3 and 5, each recovered by decryption"), "url": None},
-     "media": ("browser", ("assets/shots/ltc-example.webp", 1200, 331,
-                           "Compiling the cipher and running its example: plaintext, ciphertext and the recovered text"), None)},
-    {"repo": "roji-world", "icon": "assets/icon-rojiworld.webp", "cat": "web", "kicker": "Web · 3D game",
-     "desc": "A 3D browser game for two, built with three.js and no build step: an island of weekend stops, a town of "
-             "15 places to walk into, 27 minigames, live Amman weather and online play with a room code.",
-     "tags": ["threedotjs", "javascript", "firebase", ("devices", "Desktop + phone")],
-     "live": "https://homeo26.github.io/roji-world/",
-     "showcase": {"video": (["assets/clips/rojiworld-gameplay.webm", "assets/clips/rojiworld-gameplay.mp4"],
-                            "assets/clips/rojiworld-gameplay-poster.webp", 960, 646,
-                            "Roji World gameplay: walking and a double jump, a kart race, a horse race, driving, football, a ski "
-                            "race, a roller coaster, a swim race, bumper cars, a dance and the wardrobe"),
-                  "url": "homeo26.github.io/roji-world",
-                  "overlay": ("assets/shots/rojiworld-collage.webp", 1200, 567, "Twelve scenes from Roji World: the town, the home and the games")},
-     "media": ("browser", ("assets/shots/rojiworld-collage.webp", 1200, 567, "Twelve scenes from Roji World: the town, the home and the games"))},
+     "tags": ["cplusplus", ("tree", "Trees")], "media": ("art", "tree")},
 ]
 
 # Order of the auto-advancing project spotlight (Robou3 Al-Naserah is always first).
-# Roji World is a side project, so it comes last rather than leading the list.
-SPOTLIGHT = ["green-branch", "coup-game", "roojifeel", "vid-shrink", "byd-split-launcher", "byd-dashvoice", "vac", "mashoora",
+# Roji World is a side project: fourth in the spotlight (after Robou3 Al-Naserah) and fourth in the browse row.
+SPOTLIGHT = ["green-branch", "coup-game", "roji-world", "roojifeel", "vid-shrink", "byd-split-launcher", "byd-dashvoice", "vac", "mashoora",
              "engagement-carpool", "bloomberg-data-warehouse-progresssoft", "Machine-learning-on-online-education-",
-             "levelic-tree-cipher", "roji-world"]
+             "levelic-tree-cipher"]
 
 FILTERS = [("all", "All"), ("android", "Android"), ("mobile", "Mobile"), ("web", "Web"), ("tools", "Tools"), ("data", "Data")]
 
